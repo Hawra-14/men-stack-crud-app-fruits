@@ -2,7 +2,7 @@ const mongoose = require('mongoose')
 
 const fruitSchema = new mongoose.Schema({
     name: String,
-    isReadytoEat: Boolean,
+    isReadyToEat: Boolean,
 })
 
 const Fruit = mongoose.model('Fruit', fruitSchema) // converting the Schema into a model
