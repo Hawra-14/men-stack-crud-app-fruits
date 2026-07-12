@@ -2,6 +2,8 @@ const dotenv = require('dotenv').config() // making .env file available
 const express = require('express')
 const morgan = require('morgan')
 const mongoose = require('mongoose')
+const path = require('path')
+const methodOverride = require('method-override')
 
 const app = express()
 
@@ -11,10 +13,12 @@ mongoose.connection.on('connected', () => { // This is like a console.log it is 
     console.log(`Connected to MongoDB ${mongoose.connection.name} 🥭`)
 })
 
-const Fruit = require('./models/fruits.js') // to be able to use Fruit
+const Fruit = require('./models/fruits.js') // to be able to use Fruit model
 
-app.use(express.urlencoded({ extended: false })) // Need it for update and delete
+app.use(express.urlencoded({ extended: false })) // Need it for update, delete and create
+app.use(methodOverride('_method'))
 app.use(morgan('dev'))
+app.use(express.static(path.join(__dirname, "public")))
 
 // HOME PAGE
 app.get('/', async (req, res) => {
@@ -39,8 +43,63 @@ app.post('/fruits', async (req, res) => {
     }
 
     let createdFruit = await Fruit.create(fruitData)
-    res.send(createdFruit) // Show the form data (inputs)
+    res.redirect('/fruits') // Always goes to the GET request
 })
+
+// GET all fruits /fruits - index route
+app.get('/fruits', async (req, res) => {
+    // use a mongoose method to find all the Fruits
+    let allFruits = await Fruit.find()
+    // console.log(allFruits)
+    res.render('index.ejs', {
+        allFruits: allFruits, // OR simply write it like this--> allFruits (if the key and the value are equal)
+    })
+})
+
+//GET one fruit details
+app.get('/fruits/:fruitId', async (req, res) => {
+    let foundFruit = await Fruit.findById(req.params.fruitId)
+    console.log(foundFruit)
+    
+    res.render('show.ejs', {
+        foundFruit: foundFruit
+    })
+})
+
+app.delete('/fruits/:fruitId', async (req, res) => {
+    await Fruit.findByIdAndDelete(req.params.fruitId)
+    // res.send('you deleted your fruit')
+    res.redirect('/fruits')
+})
+
+// GET the edit form /fruits/:fruitId/edit
+app.get('/fruits/:fruitId/edit', async (req, res) => {
+    let foundFruit = await Fruit.findById(req.params.fruitId)
+    console.log(foundFruit)
+    res.render('edit.ejs', {
+      foundFruit: foundFruit  
+    })
+})
+
+// PUT - actually updates the fruit in the database
+app.put('/fruits/:fruitId', async (req, res) => {
+    // console.log('>>>>>>>>>>>>>>',req.body)
+    const fruitData = {}
+    fruitData.name = req.body.name
+
+    if (req.body.isReadyToEat === 'on'){
+        fruitData.isReadyToEat = true
+    } else {
+        fruitData.isReadyToEat = false
+    }
+
+    let updatedFruit = await Fruit.findByIdAndUpdate(req.params.fruitId, 
+       fruitData, { new: true })
+
+    res.redirect(`/fruits/${req.params.fruitId}`)
+})
+
+
 
 app.listen(3000, () => {
     console.log('Listening on port 3000 🍇')

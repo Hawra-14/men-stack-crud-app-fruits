@@ -1,0 +1,20 @@
+<%- include('./partials/nav') %>
+
+
+
+
+    <h1><%= foundFruit.name %></h1>
+    <% if (foundFruit.isReadyToEat){  %>
+        <p>This fruit is ready to eat!</p>
+    <% } else { %>
+        <p>This fruit is NOT ready to eat.</p>
+    <% } %>
+
+    <form action="/fruits/<%= foundFruit._id %>?_method=DELETE" method="POST"> <!-- Use the middleware _method to change the method to delete -->
+        <button type="submit">Delete</button>
+    </form>
+
+    <a href="/fruits/<%= foundFruit._id %>/edit">Edit the <%= foundFruit.name %></a>
+    
+</body>
+</html>
